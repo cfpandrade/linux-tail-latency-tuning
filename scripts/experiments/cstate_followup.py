@@ -83,7 +83,7 @@ def main():
     f = out / "evals.jsonl"
     done = set()
     if f.exists():
-        done = {json.loads(l)["key"] for l in f.read_text().splitlines() if l.strip()}
+        done = {json.loads(ln)["key"] for ln in f.read_text().splitlines() if ln.strip()}
     cfgs = {
         "fifo_shared": dict(policy=1, rt_priority=80, cpu=CPU, isolate=0, sibling_free=0),
         "fifo_isolated": dict(policy=1, rt_priority=80, cpu=CPU, isolate=1, sibling_free=1),

@@ -45,8 +45,8 @@ def main():
         "captured": datetime.now().isoformat(timespec="seconds"),
         "hostname": u.nodename,
         "kernel": f"{u.sysname} {u.release} {u.version}",
-        "distribution": next((l.split("=", 1)[1].strip('"') for l in rd("/etc/os-release").splitlines()
-                              if l.startswith("PRETTY_NAME=")), None),
+        "distribution": next((ln.split("=", 1)[1].strip('"') for ln in rd("/etc/os-release").splitlines()
+                              if ln.startswith("PRETTY_NAME=")), None),
         "cmdline": rd("/proc/cmdline"),
         "cpu_model": (re.search(r"model name\s*:\s*(.*)", cpuinfo) or [None, None])[1],
         "logical_cpus": os.cpu_count(),

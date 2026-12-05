@@ -307,9 +307,14 @@ def make_figures(df, final, summary, paths=None):
         ax.plot(x, 10**mean, color=col[m], label=lab[m])
         ax.fill_between(x, 10**(mean - 1.96 * se), 10**(mean + 1.96 * se), color=col[m], alpha=0.2)
     ax.axhline(summary["default_p999_us"]["mean"], color=col["default"], ls="--", label="Untuned default")
-    ax.set_yscale("log"); ax.set_xlabel("Evaluations"); ax.set_ylabel("Best observed p99.9 latency (us)")
-    ax.set_title("Convergence of the search (synthetic model)"); ax.legend(frameon=False)
-    fig.tight_layout(); fig.savefig(figs / f"{pre}convergence.png", dpi=200); plt.close(fig)
+    ax.set_yscale("log")
+    ax.set_xlabel("Evaluations")
+    ax.set_ylabel("Best observed p99.9 latency (us)")
+    ax.set_title("Convergence of the search (synthetic model)")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(figs / f"{pre}convergence.png", dpi=200)
+    plt.close(fig)
 
     # 2. complementary CDF: default vs best BO configuration (seed 0)
     best = next(f for f in final if f["method"] == "bo" and f["seed"] == 0)["best_cfg"]
@@ -319,10 +324,15 @@ def make_figures(df, final, summary, paths=None):
         ccdf = 1 - np.arange(1, len(lat) + 1) / len(lat)
         keep = ccdf > 0
         ax.loglog(lat[keep][::50], ccdf[keep][::50], color=colr, label=name)
-    ax.axhline(1e-3, color="#999999", lw=0.8, ls=":"); ax.text(ax.get_xlim()[0] * 1.1, 1.3e-3, "p99.9", color="#666666")
-    ax.set_xlabel("Latency (us)"); ax.set_ylabel("P(latency > x)")
-    ax.set_title("Tail of the latency distribution (synthetic model)"); ax.legend(frameon=False)
-    fig.tight_layout(); fig.savefig(figs / f"{pre}tail_ccdf.png", dpi=200); plt.close(fig)
+    ax.axhline(1e-3, color="#999999", lw=0.8, ls=":")
+    ax.text(ax.get_xlim()[0] * 1.1, 1.3e-3, "p99.9", color="#666666")
+    ax.set_xlabel("Latency (us)")
+    ax.set_ylabel("P(latency > x)")
+    ax.set_title("Tail of the latency distribution (synthetic model)")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(figs / f"{pre}tail_ccdf.png", dpi=200)
+    plt.close(fig)
 
     # 3. parameter importance: SHAP on a random-forest surrogate fitted to all BO trials
     import shap
@@ -334,8 +344,11 @@ def make_figures(df, final, summary, paths=None):
     order = np.argsort(imp)
     fig, ax = plt.subplots(figsize=(6.4, 4))
     ax.barh([NAMES[i] for i in order], imp[order], color=col["bo"])
-    ax.set_xlabel("Mean |SHAP| on log10 p99.9"); ax.set_title("Parameter importance (RF surrogate, BO trials)")
-    fig.tight_layout(); fig.savefig(figs / f"{pre}param_importance.png", dpi=200); plt.close(fig)
+    ax.set_xlabel("Mean |SHAP| on log10 p99.9")
+    ax.set_title("Parameter importance (RF surrogate, BO trials)")
+    fig.tight_layout()
+    fig.savefig(figs / f"{pre}param_importance.png", dpi=200)
+    plt.close(fig)
     summary["importance"] = {NAMES[i]: float(imp[i]) for i in order[::-1]}
     Path(paths["results"]).write_text(json.dumps(summary, indent=2))
 

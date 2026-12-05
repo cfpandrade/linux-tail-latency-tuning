@@ -6,7 +6,6 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
 
 import real_pilot_analyse as rpa
 
@@ -26,7 +25,7 @@ def main():
     ap.add_argument("--run", required=True)
     a = ap.parse_args()
     run = Path(a.run if Path(a.run).is_absolute() else rpa.ROOT / a.run)
-    recs = [json.loads(l) for l in (run / "evals.jsonl").read_text().splitlines() if l.strip()]
+    recs = [json.loads(ln) for ln in (run / "evals.jsonl").read_text().splitlines() if ln.strip()]
     groups = {}
     for r in recs:
         groups.setdefault((r["config"], r["spinner"]), []).append(r)

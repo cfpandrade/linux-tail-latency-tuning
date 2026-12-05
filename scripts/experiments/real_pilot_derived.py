@@ -23,7 +23,7 @@ N_INIT = 8
 
 
 def load():
-    return [json.loads(l) for l in LOG.read_text().splitlines() if l.strip()]
+    return [json.loads(ln) for ln in LOG.read_text().splitlines() if ln.strip()]
 
 
 def main():
@@ -43,7 +43,7 @@ def main():
         by[(m.group(1), int(m.group(2)))].append((int(m.group(3)), r))
     for meth in ("bo", "random"):
         post, best_at = [], defaultdict(list)
-        for (mm, s), lst in sorted(by.items()):
+        for (mm, _s), lst in sorted(by.items()):
             if mm != meth:
                 continue
             lst.sort()

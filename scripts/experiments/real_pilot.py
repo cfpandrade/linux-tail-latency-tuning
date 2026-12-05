@@ -139,7 +139,8 @@ def measure(c, duration):
         sp = subprocess.Popen(stress, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         try:
             time.sleep(2)  # let the load ramp up
-            irq0, loc0, t_irq = *irq_counts(), time.time()
+            irq0, loc0 = irq_counts()
+            t_irq = time.time()
             r = subprocess.run(cyc, capture_output=True, text=True, timeout=duration + 30)
             irq1, loc1 = irq_counts()
             dt = time.time() - t_irq

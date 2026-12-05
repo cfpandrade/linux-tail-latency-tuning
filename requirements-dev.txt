@@ -1,0 +1,3 @@
+# what the tests and the battery need to import the experiment scripts
+-r requirements-analysis.txt
+pytest

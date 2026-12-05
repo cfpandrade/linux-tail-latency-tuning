@@ -18,8 +18,7 @@ budgets = sorted(df.budget.unique())
 fig, ax = plt.subplots(figsize=(6.4, 3.8))
 for off, (m, label, col) in zip((-0.025, 0.025), [("bo", "Bayesian optimisation (GP, EI)", "#1f6fb4"),
                                                  ("random", "Random search", "#d17a12")]):
-    q = [np.percentile(df[(df.method == m) & (df.budget == b)].regret * 100, [25, 50, 75]) for b in budgets]
-    q = np.array(q)
+    q = np.array([np.percentile(df[(df.method == m) & (df.budget == b)].regret * 100, [25, 50, 75]) for b in budgets])
     x = np.log10(budgets) + off
     ax.errorbar(10 ** x, q[:, 1], yerr=[q[:, 1] - q[:, 0], q[:, 2] - q[:, 1]], fmt="o-", color=col,
                 capsize=3, label=label)

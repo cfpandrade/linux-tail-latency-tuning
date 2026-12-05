@@ -275,7 +275,7 @@ def bo_chain(args):
     warnings.filterwarnings("ignore", category=UserWarning)
     model_id, coef, seed, n, deadline, state_path, max_budget = args
     sp = Path(state_path)
-    st = pickle.loads(sp.read_bytes()) if sp.exists() else _new_bo_state(seed)
+    st = pickle.loads(sp.read_bytes()) if sp.exists() else _new_bo_state(seed)  # nosemgrep: python-pickle-load (this run's own checkpoint, written by this script)
     opt, nrng, trials = st["opt"], st["noise_rng"], st["trials"]
     t_start, last, since_save = time.time(), 0.0, 0
     while len(trials) < max_budget:
@@ -451,7 +451,7 @@ def model_tables(models, done, seeds):
 def base_reproduction(done, base_run, seeds):
     """Compare the 'base' model with the original budget run: identical picks and true p99.9?"""
     ck = Path(base_run) / "checkpoint.jsonl"
-    if not ck.exists() or f"base#truth" not in done:
+    if not ck.exists() or "base#truth" not in done:
         return dict(available=False)
     old = B.load_done(ck)
     truth = json.loads((Path(base_run) / "truth.json").read_text())
@@ -731,13 +731,17 @@ def make_figures(out, df, mdf, summary, by_id):
     ax.set_ylim(0, 1.02)
     ax.set_title("BO vs random across perturbed models (synthetic model)", fontsize=10)
     ax.legend(frameon=False, fontsize=8, loc="lower right")
-    fig.tight_layout(); fig.savefig(out / "a12_by_budget.png", dpi=200); plt.close(fig)
+    fig.tight_layout()
+    fig.savefig(out / "a12_by_budget.png", dpi=200)
+    plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(6.4, 4))
     strip(ax, "diff_median", "Median regret BO minus median regret random", ref=[(0.0, "--")], logy=True)
     ax.set_title("Regret difference across perturbed models (negative = BO better)", fontsize=10)
     ax.legend(frameon=False, fontsize=8, loc="lower right")
-    fig.tight_layout(); fig.savefig(out / "regret_diff_by_budget.png", dpi=200); plt.close(fig)
+    fig.tight_layout()
+    fig.savefig(out / "regret_diff_by_budget.png", dpi=200)
+    plt.close(fig)
 
     # regret envelope: per budget, distribution over models of the median regret, per method
     fig, ax = plt.subplots(figsize=(6.4, 4))
@@ -747,12 +751,17 @@ def make_figures(out, df, mdf, summary, by_id):
         ax.plot(xs, q[:, 1], "o-", color=col[m], label={"bo": "BO (GP, EI)", "random": "Random search"}[m])
         ax.fill_between(xs, q[:, 0], q[:, 2], color=col[m], alpha=0.18, lw=0)
     ax.axhline(1.05, color="#999999", ls=":", lw=0.8, label="Within 5% of optimum")
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xticks(budgets); ax.set_xticklabels([str(b) for b in budgets])
-    ax.set_xlabel("Evaluation budget"); ax.set_ylabel("Median over seeds of 1 + regret")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xticks(budgets)
+    ax.set_xticklabels([str(b) for b in budgets])
+    ax.set_xlabel("Evaluation budget")
+    ax.set_ylabel("Median over seeds of 1 + regret")
     ax.set_title("Median regret across models: median and 5-95% band (synthetic model)", fontsize=10)
     ax.legend(frameon=False, fontsize=8)
-    fig.tight_layout(); fig.savefig(out / "regret_envelope.png", dpi=200); plt.close(fig)
+    fig.tight_layout()
+    fig.savefig(out / "regret_envelope.png", dpi=200)
+    plt.close(fig)
 
     # OAT heatmap of A12 for budgets 10 / 20 / 40
     oat = df[df.kind == "oat"]
@@ -767,12 +776,15 @@ def make_figures(out, df, mdf, summary, by_id):
                 if not np.isnan(v):
                     ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=6,
                             color="white" if v > 0.85 or v < 0.45 else "black")
-            ax.set_xticks(range(len(levels))); ax.set_xticklabels([f"x{v:g}" for v in levels], fontsize=7)
-            ax.set_yticks(range(len(PERTURBED))); ax.set_yticklabels(PERTURBED, fontsize=7)
+            ax.set_xticks(range(len(levels)))
+            ax.set_xticklabels([f"x{v:g}" for v in levels], fontsize=7)
+            ax.set_yticks(range(len(PERTURBED)))
+            ax.set_yticklabels(PERTURBED, fontsize=7)
             ax.set_title(f"budget {b}", fontsize=9)
         fig.colorbar(im, ax=axes, shrink=0.6, label="A12 (BO better)")
         fig.suptitle("One-at-a-time perturbations: A12 of BO vs random (synthetic model)", fontsize=10)
-        fig.savefig(out / "oat_a12_heatmap.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+        fig.savefig(out / "oat_a12_heatmap.png", dpi=200, bbox_inches="tight")
+        plt.close(fig)
 
     reg = summary["global_regression"]
     if reg:
@@ -786,11 +798,14 @@ def make_figures(out, df, mdf, summary, by_id):
             y = np.arange(len(PERTURBED))
             ax.errorbar(beta, y, xerr=1.96 * se, fmt="o", color=col["global"], ms=3, lw=0.8)
             ax.axvline(0, color="#999999", lw=0.8)
-            ax.set_yticks(y); ax.set_yticklabels(PERTURBED, fontsize=7)
+            ax.set_yticks(y)
+            ax.set_yticklabels(PERTURBED, fontsize=7)
             ax.set_xlabel("Change in A12 per doubling of the coefficient")
             ax.set_title(f"budget {b} (R$^2$ = {reg[b]['ols_A12_on_log2_multipliers']['r2']:.2f})", fontsize=9)
         fig.suptitle("Global sweep: OLS of A12 on log2 multipliers, 95% CI (synthetic model)", fontsize=10)
-        fig.tight_layout(); fig.savefig(out / "global_a12_regression.png", dpi=200); plt.close(fig)
+        fig.tight_layout()
+        fig.savefig(out / "global_a12_regression.png", dpi=200)
+        plt.close(fig)
 
     imp = summary["importance"]
     srcs = [s for s in ("sobol_total", "rf_shap_random_trials") if s in imp]
@@ -807,15 +822,18 @@ def make_figures(out, df, mdf, summary, by_id):
             for (i, j), v in np.ndenumerate(mat):
                 if v > 0:
                     ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=6, color="white" if v > 0.6 else "black")
-            ax.set_xticks(range(8)); ax.set_xticklabels([str(r) for r in range(1, 9)])
-            ax.set_yticks(range(8)); ax.set_yticklabels(order, fontsize=8)
+            ax.set_xticks(range(8))
+            ax.set_xticklabels([str(r) for r in range(1, 9)])
+            ax.set_yticks(range(8))
+            ax.set_yticklabels(order, fontsize=8)
             ax.set_xlabel("Importance rank (1 = most important)")
             ax.set_title({"sobol_total": "True total-effect Sobol index",
                           "rf_shap_random_trials": "RF-SHAP on random-search trials"}[s] + f" (n={imp[s]['n_models']})",
                          fontsize=9)
         fig.colorbar(im, ax=axes[0].tolist(), shrink=0.7, label="Fraction of models")
         fig.suptitle("Stability of the parameter-importance ranking (synthetic model)", fontsize=10)
-        fig.savefig(out / "importance_rank_stability.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+        fig.savefig(out / "importance_rank_stability.png", dpi=200, bbox_inches="tight")
+        plt.close(fig)
 
 
 def write_readme(out, summary, args, runtime_note=""):

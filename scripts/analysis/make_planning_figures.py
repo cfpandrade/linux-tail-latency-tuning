@@ -8,7 +8,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+from matplotlib.patches import FancyBboxPatch
 
 FIG = os.environ.get("FIGURES_DIR", "figures")
 os.makedirs(FIG, exist_ok=True)
@@ -22,7 +22,9 @@ def _box(ax, x, y, w, h, text, fc="#eef3fb"):
 
 def topology():
     fig, ax = plt.subplots(figsize=(7, 3.2))
-    ax.set_xlim(0, 10); ax.set_ylim(0, 5); ax.axis("off")
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 5)
+    ax.axis("off")
     _box(ax, 0.5, 2.5, 3, 1.4, "Producer EC2\n(ENA + PHC)")
     _box(ax, 6.5, 2.5, 3, 1.4, "Consumer EC2\n(ENA + PHC)")
     _box(ax, 3.5, 0.3, 3, 1.1, "Amazon Time Sync\n(GPS-disciplined)", fc="#f6eef9")
@@ -40,7 +42,9 @@ def topology():
 
 def cpu_layout():
     fig, ax = plt.subplots(figsize=(7, 3.4))
-    ax.set_xlim(0, 10); ax.set_ylim(0, 5); ax.axis("off")
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 5)
+    ax.axis("off")
     _box(ax, 0.3, 0.3, 4.6, 4.3, "", fc="#f3f7fc")
     _box(ax, 5.1, 0.3, 4.6, 4.3, "", fc="#f3f7fc")
     ax.text(2.6, 4.35, "NUMA Node 0  (cores 0-7)", ha="center", fontsize=9, weight="bold")
@@ -63,9 +67,12 @@ def latency_cdf():
         return 1 / (1 + np.exp(-z))
     ax.plot(x, cdf(40, 0.9), label="Baseline (S0)", lw=2)
     ax.plot(x, cdf(12, 0.55), label="Full Opt. (S5)", lw=2)
-    ax.set_xlabel("Latency (us)"); ax.set_ylabel("CDF")
-    ax.set_ylim(0, 1); ax.set_xlim(0, 700)
-    ax.legend(loc="lower right"); ax.grid(alpha=0.3)
+    ax.set_xlabel("Latency (us)")
+    ax.set_ylabel("CDF")
+    ax.set_ylim(0, 1)
+    ax.set_xlim(0, 700)
+    ax.legend(loc="lower right")
+    ax.grid(alpha=0.3)
     ax.set_title("Anticipated tick-to-trade latency CDF (illustrative)", fontsize=10)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "latency_cdf_illustrative.png"), dpi=200, bbox_inches="tight")
@@ -80,8 +87,11 @@ def tail_progression():
     xi = np.arange(len(scen))
     ax.plot(xi, p99, "o-", label="p99", lw=2)
     ax.plot(xi, p999, "s-", label="p99.9", lw=2)
-    ax.set_xticks(xi); ax.set_xticklabels(scen)
-    ax.set_ylabel("Latency (us)"); ax.legend(); ax.grid(alpha=0.3)
+    ax.set_xticks(xi)
+    ax.set_xticklabels(scen)
+    ax.set_ylabel("Latency (us)")
+    ax.legend()
+    ax.grid(alpha=0.3)
     ax.set_title("Anticipated tail-latency progression (illustrative)", fontsize=10)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "tail_progression_illustrative.png"), dpi=200, bbox_inches="tight")

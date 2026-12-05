@@ -365,19 +365,23 @@ def make_figure(runs, summary, out):
     for k, m in enumerate(METHODS):
         g = runs[runs.method == m].groupby("budget")["regret"]
         b = np.array(sorted(g.groups))
-        ratio = lambda q: np.array([1 + np.percentile(g.get_group(x), q) for x in b])  # noqa: E731
+        ratio = lambda q, g=g, b=b: np.array([1 + np.percentile(g.get_group(x), q) for x in b])  # noqa: E731
         xs = b * (0.97 if k == 0 else 1.03)   # small dodge so bands do not hide each other
         ax.plot(xs, ratio(50), "o-", color=col[m], label=f"{lab[m]} (median)")
         ax.fill_between(xs, ratio(25), ratio(75), color=col[m], alpha=0.2, lw=0)
     ax.axhline(1 + summary["default_regret"], color="#555555", ls="--", label="Untuned default")
     ax.axhline(1.05, color="#999999", ls=":", lw=0.8, label="Within 5% of optimum")
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xticks(list(BUDGETS)); ax.set_xticklabels([str(x) for x in BUDGETS])
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xticks(list(BUDGETS))
+    ax.set_xticklabels([str(x) for x in BUDGETS])
     ax.set_xlabel("Evaluation budget")
     ax.set_ylabel("True p99.9 of pick / optimum p99.9  (1 + regret)")
     ax.set_title(f"Regret vs budget, median and IQR over {summary['seeds']} seeds (synthetic model)", fontsize=10)
     ax.legend(frameon=False, fontsize=8)
-    fig.tight_layout(); fig.savefig(out / "regret_vs_budget.png", dpi=200); plt.close(fig)
+    fig.tight_layout()
+    fig.savefig(out / "regret_vs_budget.png", dpi=200)
+    plt.close(fig)
 
 
 def main(argv=None):

@@ -132,7 +132,7 @@ def main():
     S["search"] = {}
     for m, seeds in B.items():
         curves = []
-        for s, rs in seeds.items():
+        for _s, rs in seeds.items():
             rs.sort(key=lambda r: r["i"])
             curves.append(np.minimum.accumulate([r["p999"] for r in rs]).tolist())
         evals_to_best = [int(np.argmin([r["p999"] for r in sorted(rs, key=lambda r: r["i"])])) + 1 for rs in seeds.values()]
@@ -227,9 +227,14 @@ def figures(run, S, A, C, ref):
             ax.plot(x, np.median(cv, 0), color=col[m], label=lab)
             ax.fill_between(x, cv.min(0), cv.max(0), color=col[m], alpha=0.2, step=None)
         ax.axhline(S["baseline"]["median_of_runs"]["p999"], color=col["default"], ls="--", label="Untuned default (median)")
-        ax.set_yscale("log"); ax.set_xlabel("Measurements (30 s each)"); ax.set_ylabel("Best observed p99.9 (µs)")
-        ax.set_title("Search convergence on the real workstation"); ax.legend(frameon=False)
-        fig.tight_layout(); fig.savefig(figs / "real_convergence.png", dpi=200); plt.close(fig)
+        ax.set_yscale("log")
+        ax.set_xlabel("Measurements (30 s each)")
+        ax.set_ylabel("Best observed p99.9 (µs)")
+        ax.set_title("Search convergence on the real workstation")
+        ax.legend(frameon=False)
+        fig.tight_layout()
+        fig.savefig(figs / "real_convergence.png", dpi=200)
+        plt.close(fig)
 
     # CCDF pooled: default vs best BO pick vs best random pick
     fig, ax = plt.subplots(figsize=(6.4, 4))
@@ -246,9 +251,13 @@ def figures(run, S, A, C, ref):
         keep = (1 - cum) > 0
         ax.loglog(np.maximum(x[keep], 1), (1 - cum)[keep], color=c, label=name, drawstyle="steps-post")
     ax.axhline(1e-3, color="#999999", lw=0.8, ls=":")
-    ax.set_xlabel("Wake-up latency (µs)"); ax.set_ylabel("P(latency > x)")
-    ax.set_title("Measured latency tail (pooled runs)"); ax.legend(frameon=False, fontsize=8)
-    fig.tight_layout(); fig.savefig(figs / "real_tail_ccdf.png", dpi=200); plt.close(fig)
+    ax.set_xlabel("Wake-up latency (µs)")
+    ax.set_ylabel("P(latency > x)")
+    ax.set_title("Measured latency tail (pooled runs)")
+    ax.legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(figs / "real_tail_ccdf.png", dpi=200)
+    plt.close(fig)
 
     # factorial dot plot
     if S["factorial"]:
@@ -258,10 +267,14 @@ def figures(run, S, A, C, ref):
             c = col["fifo"] if d["cfg"]["policy"] else col["default"]
             ax.scatter(d["p999_runs"], [i] * len(d["p999_runs"]), color=c, s=18, alpha=0.7)
             ax.plot([d["median_of_runs"]["p999"]] * 2, [i - 0.3, i + 0.3], color=c, lw=2)
-        ax.set_yticks(range(len(fs))); ax.set_yticklabels([d["label"] for d in fs], fontsize=7)
-        ax.set_xscale("log"); ax.set_xlabel("p99.9 wake-up latency per 30 s run (µs)")
+        ax.set_yticks(range(len(fs)))
+        ax.set_yticklabels([d["label"] for d in fs], fontsize=7)
+        ax.set_xscale("log")
+        ax.set_xlabel("p99.9 wake-up latency per 30 s run (µs)")
         ax.set_title("Factorial phase: every run (bar = median)")
-        fig.tight_layout(); fig.savefig(figs / "real_factorial.png", dpi=200); plt.close(fig)
+        fig.tight_layout()
+        fig.savefig(figs / "real_factorial.png", dpi=200)
+        plt.close(fig)
 
 
 if __name__ == "__main__":
